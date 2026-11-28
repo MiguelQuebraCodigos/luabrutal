@@ -1,0 +1,34 @@
+LUABRUTAL — IA generativa local
+
+COMO EXECUTAR
+  1. Abra um terminal nesta pasta.
+  2. Execute: py -m http.server 8000
+  3. Abra http://localhost:8000 no Chrome ou Edge recente.
+
+  Nao abra index.html diretamente: WebGPU e modulos do navegador precisam de
+  HTTPS ou localhost.
+
+COMO FUNCIONA
+  A geracao usa Qwen2.5-Coder no navegador via WebLLM/WebGPU. O primeiro uso
+  baixa o motor e o modelo de seus repositorios publicos e pode levar alguns
+  minutos; o navegador tenta manter o modelo em cache. E necessario internet
+  nessa primeira carga, um navegador/dispositivo compativel e espaco de memoria.
+  O modelo 1.5B exige cerca de 1,6 GB de VRAM, o modelo leve cerca de 950 MB e
+  o modelo 7B cerca de 5,1 GB. O uso de RAM/VRAM pode ser maior dependendo do
+  navegador.
+
+  Nao ha API de IA, chave ou servidor de inferencia. Perguntas e conversas sao
+  processadas no dispositivo. Alterar o prompt muda as instrucoes do modelo,
+  nao treina nem altera os pesos dele.
+
+MATERIAIS DE REFERENCIA
+  Em Configuracoes, importe arquivos TXT, MD ou HTML, ou cole texto copiado de
+  uma pagina. Trechos relacionados a pergunta sao recuperados como contexto.
+  Os materiais ficam no armazenamento local do navegador e nao sao enviados.
+  Isto nao faz pesquisa automatica na web nem retreina o modelo.
+
+PUBLICAR
+  Envie index.html, styles.css e ai.js para uma hospedagem de site estatico com
+  HTTPS. A primeira carga do modelo ainda precisa acessar os repositorios
+  publicos do motor/modelo. Conversas e materiais pertencem ao navegador/dispositivo
+  de cada visitante; nao sao compartilhados entre visitantes.

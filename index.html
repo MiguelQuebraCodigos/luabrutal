@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10120f">
+  <meta name="description" content="Assistente generativo local para Luau, com conhecimento importado e sem API de IA.">
+  <title>LUABRUTAL — IA generativa local</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="LUABRUTAL início">
+        <span class="brand-mark">L<span>.</span></span>
+        <span class="brand-name">LUA<br>BRUTAL</span>
+      </a>
+
+      <button class="button button-green new-chat" id="newChatButton" type="button">
+        <span aria-hidden="true">＋</span> NOVA CONVERSA
+      </button>
+
+      <div class="sidebar-label">SEU ESPAÇO</div>
+      <div class="history-list" id="historyList"></div>
+
+      <div class="sidebar-bottom">
+        <div class="local-status"><span class="status-dot"></span> GERAÇÃO NO DISPOSITIVO</div>
+        <p>SEM API DE IA.<br>CONVERSAS E ARQUIVOS LOCAIS.</p>
+        <button class="button button-outline settings-open" type="button">
+          <span aria-hidden="true">⚙</span> CONFIGURAR IA
+        </button>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">L<span>.</span></span> LUABRUTAL</div>
+        <div class="model-badge"><span class="status-dot" id="modelDot"></span><span id="modelStatus">MODELO NÃO CARREGADO</span></div>
+        <button class="button button-green load-model-button" id="loadModelButton" type="button">ATIVAR IA LOCAL</button>
+        <button class="icon-button settings-open" type="button" aria-label="Abrir configurações" title="Configurações">⚙</button>
+      </header>
+
+      <section class="conversation" id="conversation" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <div class="eyebrow"><span>MODELO GENERATIVO</span><span class="eyebrow-line"></span><span>RODA NO SEU DISPOSITIVO</span></div>
+          <h1>CODA.<br><span>QUEBRA.</span><br>REFAZ.</h1>
+          <p class="welcome-copy">Pergunte sobre Luau ou qualquer outro assunto.<br>A primeira ativação baixa um modelo para o navegador.</p>
+          <div class="quick-grid">
+            <button class="quick-card" data-prompt="Como usar RemoteEvents com segurança?">
+              <span class="quick-index">01 / SEGURANÇA</span><strong>RemoteEvents<br>sem brechas</strong><span class="quick-arrow">↗</span>
+            </button>
+            <button class="quick-card" data-prompt="Explique a diferença entre Script, LocalScript e ModuleScript">
+              <span class="quick-index">02 / FUNDAMENTOS</span><strong>Tipos de<br>script</strong><span class="quick-arrow">↗</span>
+            </button>
+            <button class="quick-card" data-prompt="Como declarar tipos em Luau com --!strict?">
+              <span class="quick-index">03 / LUAU</span><strong>Tipos e<br>--!strict</strong><span class="quick-arrow">↗</span>
+            </button>
+            <button class="quick-card" data-prompt="Meu código dá attempt to index nil. Como posso corrigir?">
+              <span class="quick-index">04 / DEBUG</span><strong>Caçar erro<br>de nil</strong><span class="quick-arrow">↗</span>
+            </button>
+          </div>
+          <div class="engine-note"><span class="note-mark">!</span><span>Sem API de IA: a geração roda localmente. Importe documentação em Configurações para consultar seus próprios materiais. A primeira carga requer internet e WebGPU.</span></div>
+        </div>
+        <div class="messages" id="messages"></div>
+      </section>
+
+      <footer class="composer-area">
+        <div class="model-error" id="modelError" role="alert" hidden></div>
+        <form class="composer" id="messageForm">
+          <label class="sr-only" for="messageInput">Sua pergunta sobre Luau</label>
+          <textarea id="messageInput" rows="1" maxlength="4000" placeholder="PERGUNTE O QUE QUISER..." required></textarea>
+          <button class="send-button" id="sendButton" type="submit" aria-label="Enviar mensagem">ENVIAR <span>↗</span></button>
+        </form>
+        <div class="composer-foot"><span>ENTER PARA ENVIAR · SHIFT + ENTER PARA PULAR LINHA</span><span id="storageLabel">CONVERSAS E FONTES SALVAS NESTE NAVEGADOR</span></div>
+      </footer>
+    </main>
+  </div>
+
+  <div class="settings-backdrop" id="settingsBackdrop" hidden>
+    <section class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <header class="settings-header">
+        <div><div class="eyebrow">AJUSTE O MOTOR</div><h2 id="settingsTitle">CONFIGURAÇÕES<span>.</span></h2></div>
+        <button class="icon-button" id="closeSettings" type="button" aria-label="Fechar configurações">×</button>
+      </header>
+      <div class="settings-content">
+        <div class="settings-warning"><strong>IA GENERATIVA LOCAL</strong><p>O modelo aberto é baixado uma vez e executado no navegador via WebGPU. Não há API de IA nem envio de conversas. O primeiro download exige internet; a qualidade e velocidade dependem do modelo e do seu dispositivo.</p></div>
+
+        <label class="field-label" for="modelSelect">MODELO DE CÓDIGO</label>
+        <select class="settings-select" id="modelSelect">
+          <option value="Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-Coder 1.5B · melhor qualidade · ~1,6 GB de VRAM</option>
+          <option value="Qwen2.5-Coder-0.5B-Instruct-q4f16_1-MLC">Qwen2.5-Coder 0.5B · mais leve · ~950 MB de VRAM</option>
+          <option value="Qwen2.5-Coder-7B-Instruct-q4f16_1-MLC">Qwen2.5-Coder 7B · mais capaz · ~5,1 GB de VRAM</option>
+        </select>
+        <p class="field-help">O modelo fica em cache no navegador. Requer Chrome/Edge recente com WebGPU e espaço de armazenamento disponível.</p>
+
+        <label class="field-label" for="systemPrompt">PROMPT / PERFIL DA IA</label>
+        <textarea class="settings-textarea profile-textarea" id="systemPrompt" rows="5"></textarea>
+        <p class="field-help">Esse texto é enviado como instrução de sistema ao modelo local. Você pode mudar a identidade, o tom, os limites e a especialidade da IA.</p>
+
+        <div class="knowledge-section">
+          <div class="field-label">ENSINAR COM SEUS MATERIAIS</div>
+          <p class="field-help">Importe documentação, notas ou páginas salvas. Os arquivos ficam neste navegador; o assistente busca trechos relevantes e os usa como contexto, sem retreinar o modelo.</p>
+          <label class="button button-outline file-picker" for="sourceFiles">＋ IMPORTAR TXT, MD OU HTML</label>
+          <input id="sourceFiles" class="sr-only" type="file" accept=".txt,.md,.markdown,.html,.htm,text/plain,text/markdown,text/html" multiple>
+          <div class="source-add">
+            <label class="sr-only" for="sourceTitle">Título do material</label>
+            <input id="sourceTitle" class="settings-input" type="text" maxlength="100" placeholder="Título do material">
+            <label class="sr-only" for="sourceText">Cole texto ou conteúdo de uma página</label>
+            <textarea class="settings-textarea source-textarea" id="sourceText" rows="4" placeholder="Cole aqui texto ou conteúdo copiado de uma página..."></textarea>
+            <button class="button button-outline" id="addSourceButton" type="button">ADICIONAR TEXTO</button>
+          </div>
+          <div class="source-list-label">MATERIAIS SALVOS</div>
+          <div class="source-list" id="sourceList"></div>
+          <div class="settings-error" id="sourceError" role="alert" hidden></div>
+        </div>
+        <div class="settings-error" id="settingsError" role="alert" hidden></div>
+      </div>
+      <footer class="settings-footer">
+        <button class="button button-outline" id="resetSettings" type="button">RESTAURAR PROMPT</button>
+        <button class="button button-green" id="saveSettings" type="button">SALVAR AJUSTES</button>
+      </footer>
+    </section>
+  </div>
+
+  <script type="module" src="ai.js"></script>
+</body>
+</html>
